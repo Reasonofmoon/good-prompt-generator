@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 학습과학 기반 지능형 프롬프트 생성기</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            overflow: hidden;
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4, #45B7D1, #96CEB4);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .header h1 {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: clamp(0.9rem, 2vw, 1.2rem);
+            opacity: 0.95;
+            max-width: 900px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .theory-badges {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .theory-badge {
+            background: rgba(255,255,255,0.25);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .theory-badge:hover {
+            background: rgba(255,255,255,0.35);
+            transform: translateY(-2px);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 800px;
+        }
+        
+        .questions-panel {
+            padding: 40px;
+            background: linear-gradient(to bottom, #f8f9fa, #e9ecef);
+            border-right: 3px solid #dee2e6;
+            max-height: 900px;
+            overflow-y: auto;
+        }
+        
+        .questions-panel::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        .questions-panel::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        .questions-panel::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 5px;
+        }
+        
+        .prompt-panel {
+            padding: 40px;
+            background: #fff;
+            position: relative;
+            max-height: 900px;
+            overflow-y: auto;
+        }
+        
+        .prompt-panel::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        .prompt-panel::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        .prompt-panel::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, #3498db, #9b59b6);
+            border-radius: 5px;
+        }
+        
+        .section-header {
+            background: linear-gradient(45deg, #3498db, #9b59b6);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .question-group {
+            margin-bottom: 30px;
+            animation: fadeInUp 0.5s ease-out;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .question-group:hover {
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            border-color: #e3e8ef;
+        }
+        
+        .question-label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            line-height: 1.5;
+        }
+        
+        .question-number {
+            background: linear-gradient(135deg, #3498db, #9b59b6);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+            box-shadow: 0 3px 10px rgba(52, 152, 219, 0.3);
+        }
+        
+        .theory-hint {
+            font-size: 0.88rem;
+            color: #7f8c8d;
+            font-style: italic;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 3px solid #3498db;
+        }
+        
+        .input-field, .select-field {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        
+        .input-field:focus, .select-field:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+            background: #f8fbff;
+        }
+        
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .checkbox-item:hover {
+            background: #e9ecef;
+            border-color: #3498db;
+            transform: translateX(3px);
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 12px;
+            transform: scale(1.3);
+            cursor: pointer;
+            accent-color: #3498db;
+        }
+        
+        .checkbox-item label {
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        textarea.input-field {
+            resize: vertical;
+            min-height: 90px;
+            line-height: 1.6;
+        }
+        
+        .prompt-display {
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            color: #e2e8f0;
+            padding: 30px;
+            border-radius: 15px;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            max-height: 700px;
+            overflow-y: auto;
+            position: relative;
+            border: 2px solid #4a5568;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .prompt-display::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        .prompt-display::-webkit-scrollbar-track {
+            background: #1a202c;
+        }
+        
+        .prompt-display::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, #4ECDC4, #44A08D);
+            border-radius: 5px;
+        }
+        
+        .copy-button {
+            position: sticky;
+            top: 15px;
+            float: right;
+            background: linear-gradient(45deg, #4ECDC4, #44A08D);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(78, 205, 196, 0.4);
+            font-size: 0.95rem;
+            z-index: 10;
+        }
+        
+        .copy-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(78, 205, 196, 0.5);
+        }
+        
+        .copy-button:active {
+            transform: translateY(0);
+        }
+        
+        .copy-button.copied {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+        }
+        
+        .progress-container {
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1rem;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 10px rgba(78, 205, 196, 0.5);
+        }
+        
+        .ai-tools-preview {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+        }
+        
+        .ai-tools-preview h4 {
+            margin-bottom: 18px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .ai-tool-suggestion {
+            background: rgba(255,255,255,0.15);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .ai-tool-suggestion:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateX(5px);
+        }
+        
+        .guide-box {
+            margin-top: 25px;
+            padding: 25px;
+            background: linear-gradient(135deg, #e8f4fd 0%, #f3e7fd 100%);
+            border-radius: 15px;
+            border-left: 5px solid #3498db;
+            box-shadow: 0 5px 20px rgba(52, 152, 219, 0.1);
+        }
+        
+        .guide-box h4 {
+            color: #2980b9;
+            margin-bottom: 18px;
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+        
+        .guide-box ul {
+            color: #34495e;
+            line-height: 2;
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .guide-box li {
+            padding-left: 25px;
+            position: relative;
+            margin-bottom: 8px;
+        }
+        
+        .guide-box li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .questions-panel {
+                border-right: none;
+                border-bottom: 3px solid #dee2e6;
+                max-height: none;
+            }
+            
+            .prompt-panel {
+                max-height: none;
+            }
+            
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .questions-panel, .prompt-panel {
+                padding: 20px;
+            }
+            
+            .header {
+                padding: 25px 20px;
+            }
+        }
+        
+        .reset-button {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            width: 100%;
+            font-size: 1rem;
+        }
+        
+        .reset-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4);
+        }
+        
+        .prompt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .prompt-header h3 {
+            color: #2c3e50;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        
+        .prompt-meta {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 학습과학 기반 지능형 프롬프트 생성기</h1>
+            <p>인지심리학 × 행동경제학 × 뇌과학 연구를 바탕으로 당신만의 최적화된 학습 전략을 만들어보세요</p>
+            <div class="theory-badges">
+                <span class="theory-badge">🧠 인출학습 이론</span>
+                <span class="theory-badge">📈 간격효과</span>
+                <span class="theory-badge">🔄 인지부하 이론</span>
+                <span class="theory-badge">🎯 정교화 이론</span>
+                <span class="theory-badge">🌐 심성모형</span>
+                <span class="theory-badge">⚡ 파인만 기법</span>
+                <span class="theory-badge">🗂️ 루만 시스템</span>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="questions-panel">
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>📊 진행 상황</span>
+                        <span id="progressText">0/12 완료</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+                
+                <div class="section-header">📚 기본 학습 정보</div>
+                
+                <div class="question-group">
+                    <label class="question-label">
+                        <span class="question-number">1</span>
+                        학습 주제는 무엇인가요?
+                    </label>
+                    <div class="theory-hint">💡 구체적인 주제일수록 맞춤형 전략을 제공할 수 있습니다</div>
+                    <input type="text" class="input-field" id="topic" placeholder="예: 미적분의 극한 개념, 조선시대 정치 제도, React 상태 관리">
+                </div>
+                
+                <div class="question-group">
+                    <label class="question-label">
+                        <span class="question-number">2</span>
+                        현재 수준은 어느 정도인가요?
+                    </label>
+                    <div class="theory-hint">🎯 인지부하 이론: 수준에 맞는 정보량 조절이 학습 효과를 높입니다</div>
+                    <select class="select-field" id="level">
+                        <option value="">선택해주세요</option>
+                        <option value="완전 초보">완전 초보 (처음 접함)</option>
+                        <option value="입문">입문 (기본 용어 정도 알고 있음)</option>
+                        <option value="초급">초급 (기본 개념 이해)</option>
+                        <option value="중급">중급 (어느 정도 알고 응용 가능)</option>
+                        <option value="고급">고급 (심화 학습 및 창의적 활용)</option>
+                    </select>
+                </div>
+                
+                <div class="question-group">
+                    <label class="question-label">
+                        <span class="question-number">3</span>
+                        구체적인 목표는 무엇인가요?
+                    </label>
+                    <div class="theory-hint">🎪 목표 설정 이론: 구체적이고 도전적인 목표가 동기를 높입니다</div>
+                    <textarea class="input-field" id="goal" placeholder="예: 중간고사에서 90점 이상, 토익 900점 달성, 프로젝트에 실제 적용, 개념의 완벽한 이해"></textarea>
+                </div>
+                
+                <div class="section-header">🧠 인지적 특성 분석</div>
+                
+                <div class="question-group">
+                    <label class="question-label">
+                        <span class="question-number">4</span>
+                        어떤 학습 방식이 가장 효과적이었나요?
+                    </label>
+                    <div class="theory-hint">🔬 다중지능 이론 & 학습 스타일: 개인별 최적 학습 경로를 찾아드립니다</div>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="learning-style" value="visual">
+                            <span>시각적 (도표, 그림, 마인드맵)</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="learning-style" value="auditory">
+                            <span>청각적 (설명 듣기, 토론)</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="learning-style" value="kinesthetic">
+                            <span>체감각적 (직접 해보기, 움직이며 학습)</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="learning-style" value="reading">
+                            <span>읽기/쓰기 (텍스트 정리, 필기)</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="learning-style" value="logical">
+                            <span>논리적 (단계별 추론, 체계화)</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="learning-style" value="social">
+                            <span>사회적 (그룹 학습, 설명하기)</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="question-group">
+                    <label class="question-label">
+                        <span class="question-number">5</span>
+                        기억할 때 어떤 방식이 더 효과적인가요?
+                    </label>
+                    <div class="theory-hint">🧠 기억 인코딩 이론: 개인별 기억 패턴에 맞는 전략을 제안합니다</div>
+                    <select class="select-field" id="memory-style">
+                        <option value="">선택해주세요</option>
+                        <option value="repetition">반복 학습 (여러 번 보기)</option>
+                        <option value="association">연상법 (기존 지식과 연결)</option>
+                        <option value="story">스토리텔링 (이야기로 만들기)</option>
+                        <option value="structure">구조화 (체계적 분류)</option>
+                        <option value="emotional">감정적 연결 (흥미로운 예시)</option>
+                        <option value="multi-sensory">다감각 활용 (보고, 듣고, 쓰기)</option>
+                    </select>
+                </div>
+                
+                <div class="question-group">
+                    <label class="question-label">
+                        <span class="question-number">6</span>
+                        집중력과 관련해서 어떤 패턴인가요?
+                    </label>
+                    <div class="theory-hint">⏰ 주의 집중 이론: 개인의 집중 패턴에 맞는 학습 스케줄을 만들어드립니다</div>
+                    <select class="select-field" id="attention-pattern">
+                        <option value="">선택해주세요</option>
+                        <option value="long-focus">장시간 집중형 (2-3시간 몰입 가능)</option>
+                        <option value="short-burst">짧은 집중형 (25-45분씩 집중)</option>
+                        <option value="variable">유동적 (상황에 따라 다름)</option>
+                        <option value="morning">오전형 (아침에 집중력 최고)</option>
+                        <option value="evening">오후/저녁형 (오후나 밤에 집중력 최고)</option>
+                    </select>
+                </div>
+                
+                <div class="section-header">⚡ 동기 및 학습 환경</div>
+                
+                <div class="question-group">
+                    <label class="question-label">
+                        <span class="question-number">7</span>
+                        어떤 때 가장 동기가 생기나요?
+                    </label>
+                    <div class="theory-hint">🎯 자기결정 이론: 내재적 동기를 활용한 지속 가능한 학습 설계</div>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="motivation" value="progress">
+                            <span>진전을 볼 때</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="motivation" value="challenge">
+                            <span>도전적인 문제를 풀 때</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="motivation" value="competition">
+                            <span>경쟁이나 비교할 때</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="motivation" value="practical">
+                            <span>실용성을 느낄 때</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="motivation" value="recognition">
+                            <span>인정받을 때</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="motivation" value="curiosity">
+                            <span>호기심이 생길 때</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="question-group">
+                    <label class="question-label">
+                        <span class="question-number">8</span>
+                        하루 중 학습 가능한 시간은?
+                    </label>
+                    <div class="theory-hint">📊 시간 관리 이론: 현실적인 학습 계획으로 지속성을 높입니다</div>
+                    <select class="select-field" id="study-time">
+                        <option value="">선택해주세요</option>
+                        <option value="30분-1시간">30분-1시간</option>
+                        <option value="1-2시간">1-2시간</option>
+                        <option value="2-3시간">2-3시간</option>
+                        <option value="3-4시간">3-4시간</option>
+                        <option value="4시간 이상">4시간 이상</option>
+                        <option value="불규칙">불규칙 (상황에 따라 다름)</option>
+                    </select>
+                </div>
+                
+                <div class="section-header">🎯 심화 학습 전략</div>
+                
+                <div class="question-group">
+                    <label class="question-label">
+                        <span class="question-number">9</span>
+                        이미 알고 있는 관련 지식이 있나요?
+                    </label>
+                    <div class="theory-hint">🔗 스키마 이론: 기존 지식과의 연결을 통한 의미 있는 학습</div>
+                    <textarea class="input-field" id="prior-knowledge" placeholder="예: 기본적인 수학, 프로그래밍 경험, 역사적 배경 등"></textarea>
+                </div>
+                
+                <div class="question-group">
+                    <label class="question-label">
+                        <span class="question-number">10</span>
+                        특히 어려워하거나 이해가 안 되는 부분은?
+                    </label>
+                    <div class="theory-hint">🎯 오개념 교정 이론: 학습 장애물을 정확히 파악하여 맞춤형 해결책 제공</div>
+                    <textarea class="input-field" id="difficulty" placeholder="예: 공식 유도 과정, 추상적 개념, 암기해야 할 내용, 실제 적용 방법 등"></textarea>
+                </div>
+                
+                <div class="question-group">
+                    <label class="question-label">
+                        <span class="question-number">11</span>
+                        평가와 피드백을 받는 방식 선호도는?
+                    </label>
+                    <div class="theory-hint">📈 형성평가 이론: 학습 과정에서 지속적인 피드백으로 효과 극대화</div>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="assessment" value="self-test">
+                            <span>자가 테스트</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="assessment" value="practice-problems">
+                            <span>문제 풀이</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="assessment" value="explanation">
+                            <span>다른 사람에게 설명하기</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="assessment" value="project">
+                            <span>프로젝트 만들기</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="assessment" value="discussion">
+                            <span>토론 참여</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="question-group">
+                    <label class="question-label">
+                        <span class="question-number">12</span>
+                        창의적인 학습 도구나 방법에 관심이 있나요?
+                    </label>
+                    <div class="theory-hint">🎨 창의성 이론: AI 도구를 활용한 혁신적 학습 경험 설계</div>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="creative-tools" value="music">
+                            <span>음악 (암기 내용을 노래로)</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="creative-tools" value="visual">
+                            <span>시각화 (AI 이미지 생성)</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="creative-tools" value="video">
+                            <span>영상 제작</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="creative-tools" value="game">
+                            <span>게임화 학습</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="creative-tools" value="coding">
+                            <span>프로그래밍 프로젝트</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="creative-tools" value="writing">
+                            <span>창의적 글쓰기</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <button class="reset-button" id="resetButton">🔄 초기화</button>
+            </div>
+            
+            <div class="prompt-panel">
+                <div class="prompt-header">
+                    <h3>🤖 학습과학 기반 메타프롬프트</h3>
+                    <div class="prompt-meta">
+                        <span id="promptLength">0자</span>
+                        <button class="copy-button" id="copyButton">📋 복사하기</button>
+                    </div>
+                </div>
+                
+                <div class="prompt-display" id="promptDisplay">
+                    <div id="generatedPrompt">질문에 답변하시면 학습과학 이론에 기반한 맞춤형 메타프롬프트가 생성됩니다! 🧠✨
+
+각 질문은 최신 인지과학 연구를 바탕으로 설계되었습니다:
+• 인출학습 이론 (Retrieval Practice)
+• 간격효과 (Spacing Effect) 
+• 정교화 이론 (Elaboration Theory)
+• 인지부하 이론 (Cognitive Load Theory)
+• 자기결정 이론 (Self-Determination Theory)
+
+답변하시면 당신만의 최적화된 학습 전략이 만들어집니다!</div>
+                </div>
+                
+                <div class="ai-tools-preview" id="aiToolsPreview" style="display: none;">
+                    <h4>🎨 추천 AI 학습 도구</h4>
+                    <div id="aiToolsSuggestions"></div>
+                </div>
+                
+                <div class="guide-box">
+                    <h4>💡 사용 가이드</h4>
+                    <ul>
+                        <li><strong>과학적 근거:</strong> 모든 전략은 실증적 연구에 기반합니다</li>
+                        <li><strong>개인화:</strong> 인지적 특성을 반영한 맞춤형 학습법</li>
+                        <li><strong>AI 활용:</strong> 창의적 학습 도구 제안 포함</li>
+                        <li><strong>지속성:</strong> 장기적 학습 성과를 위한 전략</li>
+                        <li><strong>실행 가능:</strong> 즉시 적용 가능한 구체적 액션 플랜</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 상태 관리
+        const state = {
+            topic: '',
+            level: '',
+            goal: '',
+            'learning-style': [],
+            'memory-style': '',
+            'attention-pattern': '',
+            motivation: [],
+            'study-time': '',
+            'prior-knowledge': '',
+            difficulty: '',
+            assessment: [],
+            'creative-tools': []
+        };
+        
+        // DOM 요소
+        const inputs = {
+            topic: document.getElementById('topic'),
+            level: document.getElementById('level'),
+            goal: document.getElementById('goal'),
+            'memory-style': document.getElementById('memory-style'),
+            'attention-pattern': document.getElementById('attention-pattern'),
+            'study-time': document.getElementById('study-time'),
+            'prior-knowledge': document.getElementById('prior-knowledge'),
+            difficulty: document.getElementById('difficulty')
+        };
+        
+        const promptDisplay = document.getElementById('generatedPrompt');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const promptLength = document.getElementById('promptLength');
+        const copyButton = document.getElementById('copyButton');
+        const resetButton = document.getElementById('resetButton');
+        const aiToolsPreview = document.getElementById('aiToolsPreview');
+        const aiToolsSuggestions = document.getElementById('aiToolsSuggestions');
+        
+        // 로컬 스토리지에 저장
+        function saveToLocalStorage() {
+            localStorage.setItem('learningPromptState', JSON.stringify(state));
+        }
+        
+        // 로컬 스토리지에서 불러오기
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('learningPromptState');
+            if (saved) {
+                const savedState = JSON.parse(saved);
+                Object.assign(state, savedState);
+                
+                // UI 복원
+                Object.keys(inputs).forEach(key => {
+                    if (inputs[key] && savedState[key]) {
+                        inputs[key].value = savedState[key];
+                    }
+                });
+                
+                // 체크박스 복원
+                ['learning-style', 'motivation', 'assessment', 'creative-tools'].forEach(name => {
+                    if (savedState[name] && Array.isArray(savedState[name])) {
+                        savedState[name].forEach(value => {
+                            const checkbox = document.querySelector(`input[name="${name}"][value="${value}"]`);
+                            if (checkbox) checkbox.checked = true;
+                        });
+                    }
+                });
+                
+                generatePrompt();
+                updateProgress();
+            }
+        }
+        
+        // 체크박스 값 가져오기
+        function getCheckboxValues(name) {
+            const checkboxes = document.querySelectorAll(`input[name="${name}"]:checked`);
+            return Array.from(checkboxes).map(cb => cb.value);
+        }
+        
+        // 진행 상황 업데이트
+        function updateProgress() {
+            const totalFields = 12;
+            let filledFields = 0;
+            
+            // 텍스트 입력 확인
+            Object.keys(inputs).forEach(key => {
+                if (inputs[key] && inputs[key].value.trim() !== '') filledFields++;
+            });
+            
+            // 체크박스 그룹 확인
+            const checkboxGroups = ['learning-style', 'motivation', 'assessment', 'creative-tools'];
+            checkboxGroups.forEach(group => {
+                if (getCheckboxValues(group).length > 0) filledFields++;
+            });
+            
+            const progress = (filledFields / totalFields) * 100;
+            progressFill.style.width = progress + '%';
+            progressText.textContent = `${filledFields}/${totalFields} 완료`;
+        }
+        
+        // AI 도구 제안 생성
+        function generateAIToolsSuggestions() {
+            const creativeTools = state['creative-tools'];
+            let suggestions = '';
+            
+            const toolMap = {
+                music: {
+                    emoji: '🎵',
+                    tool: 'Suno AI',
+                    desc: `"${state.topic || '학습 내용'}" 핵심 내용을 가사로 만들어 기억하기 쉬운 노래 제작`
+                },
+                visual: {
+                    emoji: '🎨',
+                    tool: 'Midjourney/DALL-E',
+                    desc: '복잡한 개념을 시각적 메타포로 변환한 이미지 생성'
+                },
+                video: {
+                    emoji: '🎬',
+                    tool: 'Kling AI/Runway',
+                    desc: '학습 내용을 설명하는 애니메이션 영상 제작'
+                },
+                coding: {
+                    emoji: '💻',
+                    tool: '맞춤형 학습 앱',
+                    desc: `"${state.topic || '학습 내용'}" 전용 플래시카드, 퀴즈, 진도 트래커 개발`
+                },
+                game: {
+                    emoji: '🎮',
+                    tool: '게임화 학습',
+                    desc: '포인트, 레벨업, 도전과제가 있는 인터랙티브 학습 시스템'
+                },
+                writing: {
+                    emoji: '✍️',
+                    tool: '창의적 글쓰기',
+                    desc: '학습 내용을 스토리, 시나리오, 에세이로 재구성'
+                }
+            };
+            
+            creativeTools.forEach(tool => {
+                if (toolMap[tool]) {
+                    const t = toolMap[tool];
+                    suggestions += `<div class="ai-tool-suggestion">
+                        ${t.emoji} <strong>${t.tool}:</strong> ${t.desc}
+                    </div>`;
+                }
+            });
+            
+            return suggestions;
+        }
+        
+        // 프롬프트 생성
+        function generatePrompt() {
+            // 상태 업데이트
+            Object.keys(inputs).forEach(key => {
+                state[key] = inputs[key] ? inputs[key].value.trim() : '';
+            });
+            
+            state['learning-style'] = getCheckboxValues('learning-style');
+            state.motivation = getCheckboxValues('motivation');
+            state.assessment = getCheckboxValues('assessment');
+            state['creative-tools'] = getCheckboxValues('creative-tools');
+            
+            // 로컬 스토리지에 저장
+            saveToLocalStorage();
+            
+            if (!state.topic) {
+                promptDisplay.textContent = `질문에 답변하시면 학습과학 이론에 기반한 맞춤형 메타프롬프트가 생성됩니다! 🧠✨
+
+각 질문은 최신 인지과학 연구를 바탕으로 설계되었습니다:
+• 인출학습 이론 (Retrieval Practice)
+• 간격효과 (Spacing Effect) 
+• 정교화 이론 (Elaboration Theory)
+• 인지부하 이론 (Cognitive Load Theory)
+• 자기결정 이론 (Self-Determination Theory)
+
+답변하시면 당신만의 최적화된 학습 전략이 만들어집니다!`;
+                aiToolsPreview.style.display = 'none';
+                promptLength.textContent = '0자';
+                return;
+            }
+            
+            let prompt = `# 🧠 학습과학 기반 맞춤형 학습 전략 생성 요청
+
+안녕하세요! 저는 "${state.topic}"에 대해 과학적이고 체계적으로 학습하고 싶은 학습자입니다.
+
+## 📊 개인화 학습 프로필
+
+### 🎯 기본 정보
+- **학습 주제:** ${state.topic}
+- **현재 수준:** ${state.level || '미입력'}
+- **목표:** ${state.goal || '미입력'}
+- **가용 시간:** ${state['study-time'] || '미입력'}
+
+### 🧠 인지적 특성
+- **선호 학습 방식:** ${state['learning-style'].length > 0 ? state['learning-style'].join(', ') : '미입력'}
+- **기억 패턴:** ${state['memory-style'] || '미입력'}
+- **집중력 패턴:** ${state['attention-pattern'] || '미입력'}
+- **동기 요인:** ${state.motivation.length > 0 ? state.motivation.join(', ') : '미입력'}
+
+### 📚 학습 맥락
+- **기존 관련 지식:** ${state['prior-knowledge'] || '없음'}
+- **어려운 부분:** ${state.difficulty || '없음'}
+- **선호 평가 방식:** ${state.assessment.length > 0 ? state.assessment.join(', ') : '미입력'}
+
+## 🎯 상세 요청사항
+
+위의 개인화 프로필을 바탕으로 **학습과학 이론에 근거한** 다음 내용들을 포함한 맞춤형 학습 시스템을 설계해주세요:
+
+### 1. 🧠 인지과학 기반 학습 전략 분석
+- **인지부하 이론 적용:** 제 수준(${state.level || '미입력'})에 맞는 정보 처리량 최적화
+- **정교화 이론 활용:** 기존 지식(${state['prior-knowledge'] || '없음'})과의 의미 있는 연결
+- **이중 부호화 이론:** 언어적/시각적 정보 처리 최적화 방안
+
+### 2. 🔄 과학적 기반 학습법 설계
+- **인출학습(Retrieval Practice):** 능동적 기억 인출을 위한 구체적 방법
+  * 제 선호 방식(${state['learning-style'].join(', ') || '다양한 방식'})에 맞춘 인출 연습
+  * 점진적 난이도 증가 시스템
+- **간격학습(Spaced Repetition):** 망각곡선을 고려한 최적 복습 스케줄
+  * 제 가용시간(${state['study-time'] || '미입력'})을 고려한 현실적 계획
+- **교차학습(Interleaving):** 관련 개념들의 효과적 교대 학습
+
+### 3. 🎯 맞춤형 심성모형 구축법
+- **파인만 기법 적용:** "${state.topic}"을 간단한 언어로 설명하는 단계별 가이드
+- **루만 지식관리 시스템:** 개념 간 연결고리 만들기
+  * 제틀카스텐(Zettelkasten) 방식의 노트 연결법
+  * 지식 네트워크 시각화 방법
+
+### 4. 🧪 개인화된 자기평가 시스템
+- **형성평가:** 학습 과정에서의 지속적 피드백 방법
+- **총괄평가:** 최종 이해도 확인을 위한 종합적 평가
+- **메타인지 전략:** 자신의 학습 과정 모니터링 방법
+
+### 5. ⚡ 동기 유지 및 몰입 전략
+- **자기결정 이론 적용:** 내재적 동기 강화 방안
+  * 제 동기 요인(${state.motivation.join(', ') || '다양한 요인'})을 활용한 지속성 유지
+- **몰입(Flow) 상태 유도:** 적절한 도전 수준 설정
+- **습관 형성:** 행동경제학 기반 학습 습관 자동화
+
+### 6. 📊 데이터 기반 학습 최적화
+- **학습 분석:** 진도, 이해도, 시간 효율성 추적 방법
+- **적응적 학습:** 실시간 피드백을 통한 전략 조정
+- **예측 모델링:** 학습 성과 예측 및 개선점 도출
+
+### 7. 🎨 창의적 AI 도구 활용 전략`;
+
+            if (state['creative-tools'].length > 0) {
+                prompt += `\n제가 관심 있는 창의적 도구(${state['creative-tools'].join(', ')})를 활용한 혁신적 학습법:`;
+                
+                const toolDescriptions = {
+                    music: `\n- **Suno AI 활용:** "${state.topic}" 핵심 내용을 가사로 만든 기억 노래 제작법`,
+                    visual: `\n- **AI 이미지 생성:** 복잡한 개념의 시각적 메타포 및 연상 이미지 제작`,
+                    video: `\n- **AI 영상 제작:** 학습 내용을 설명하는 애니메이션 스토리보드`,
+                    coding: `\n- **맞춤형 학습 앱:** "${state.topic}" 전용 인터랙티브 학습 도구 개발 가이드`,
+                    game: `\n- **게임화 학습:** 포인트, 레벨업 시스템이 있는 학습 게임 설계`,
+                    writing: `\n- **창의적 글쓰기:** 학습 내용을 스토리, 시나리오로 재구성하여 이해 강화`
+                };
+                
+                state['creative-tools'].forEach(tool => {
+                    if (toolDescriptions[tool]) {
+                        prompt += toolDescriptions[tool];
+                    }
+                });
+            }
+
+            prompt += `
+
+### 8. 💻 개인 맞춤형 코딩 프로젝트 제안
+- **학습 도구 개발:** 제 학습 패턴에 최적화된 웹 애플리케이션
+  * 플래시카드 시스템 (간격학습 알고리즘 포함)
+  * 진도 추적 대시보드
+  * 개념 네트워크 시각화 도구
+- **구현 가이드:** 초보자도 따라할 수 있는 단일 HTML 파일 구조
+
+### 9. 🔗 통합적 지식 관리 생태계
+- **멀티모달 학습:** 텍스트, 이미지, 음성, 실습의 유기적 결합
+- **크로스 플랫폼 연동:** 다양한 학습 도구들의 시너지 효과
+- **장기 지식 보존:** 평생학습을 위한 지속 가능한 시스템
+
+## 🎯 구체적 결과물 요청
+
+1. **주간/월간 학습 로드맵** (간격학습 스케줄 포함)
+2. **인출학습 질문 뱅크** (난이도별 100개 이상)
+3. **개념 연결도** (마인드맵 형태)
+4. **자가진단 체크리스트** (메타인지 도구)
+5. **코딩 프로젝트 상세 설계서** (GitHub 링크 생성 가능한 수준)
+6. **AI 도구 활용 가이드** (구체적 프롬프트 예시 포함)
+
+특히 다음 학습과학 원리들을 실제 적용할 수 있는 **구체적이고 실행 가능한** 방법들을 제시해주세요:
+- 테스팅 효과 (Testing Effect)
+- 생성 효과 (Generation Effect)  
+- 정교화 조사 효과 (Elaborative Interrogation)
+- 자기설명 효과 (Self-Explanation)
+
+**목표 달성을 위한 구체적인 마일스톤과 성공 지표도 포함해주시면 감사하겠습니다!** 🎯✨`;
+
+            promptDisplay.textContent = prompt;
+            promptLength.textContent = `${prompt.length.toLocaleString()}자`;
+            
+            // AI 도구 제안 표시
+            if (state['creative-tools'].length > 0) {
+                aiToolsSuggestions.innerHTML = generateAIToolsSuggestions();
+                aiToolsPreview.style.display = 'block';
+            } else {
+                aiToolsPreview.style.display = 'none';
+            }
+        }
+        
+        // 이벤트 리스너 설정
+        function setupEventListeners() {
+            // 텍스트 입력 필드
+            Object.values(inputs).forEach(input => {
+                if (input) {
+                    input.addEventListener('input', () => {
+                        generatePrompt();
+                        updateProgress();
+                    });
+                    input.addEventListener('change', () => {
+                        generatePrompt();
+                        updateProgress();
+                    });
+                }
+            });
+            
+            // 체크박스
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', () => {
+                    generatePrompt();
+                    updateProgress();
+                });
+            });
+            
+            // 복사 버튼
+            copyButton.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(promptDisplay.textContent);
+                    copyButton.textContent = '✅ 복사완료!';
+                    copyButton.classList.add('copied');
+                    
+                    setTimeout(() => {
+                        copyButton.textContent = '📋 복사하기';
+                        copyButton.classList.remove('copied');
+                    }, 2000);
+                } catch (err) {
+                    console.error('복사 실패:', err);
+                    // 대체 방법: 텍스트 선택
+                    const range = document.createRange();
+                    range.selectNode(promptDisplay);
+                    window.getSelection().removeAllRanges();
+                    window.getSelection().addRange(range);
+                    
+                    try {
+                        document.execCommand('copy');
+                        copyButton.textContent = '✅ 복사완료!';
+                        copyButton.classList.add('copied');
+                        setTimeout(() => {
+                            copyButton.textContent = '📋 복사하기';
+                            copyButton.classList.remove('copied');
+                        }, 2000);
+                    } catch (e) {
+                        alert('프롬프트가 선택되었습니다. Ctrl+C로 복사해주세요.');
+                    }
+                }
+            });
+            
+            // 초기화 버튼
+            resetButton.addEventListener('click', () => {
+                if (confirm('모든 입력 내용을 초기화하시겠습니까?')) {
+                    // 입력 필드 초기화
+                    Object.values(inputs).forEach(input => {
+                        if (input) input.value = '';
+                    });
+                    
+                    // 체크박스 초기화
+                    document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                        cb.checked = false;
+                    });
+                    
+                    // 로컬 스토리지 초기화
+                    localStorage.removeItem('learningPromptState');
+                    
+                    // 상태 초기화
+                    Object.keys(state).forEach(key => {
+                        state[key] = Array.isArray(state[key]) ? [] : '';
+                    });
+                    
+                    // UI 업데이트
+                    generatePrompt();
+                    updateProgress();
+                }
+            });
+        }
+        
+        // 초기화
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromLocalStorage();
+            setupEventListeners();
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
